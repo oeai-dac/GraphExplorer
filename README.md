@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-blue" alt="Version 1.3.0">
+  <img src="https://img.shields.io/badge/version-1.4.0-blue" alt="Version 1.4.0">
   <img src="https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white" alt="React 18">
   <img src="https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Node.js-18+-5fa04e?logo=nodedotjs&logoColor=white" alt="Node.js 18+">
@@ -63,16 +63,17 @@ You do not need to know any of this in detail to use the GraphExplorer — if yo
 
 **Views**
 - **Overview** — node and connection types with counts, a schema of how the types relate, and the most connected nodes
-- **Harris matrix** — the stratigraphic sequence, drawn from Dot-One relations (RDF-star) such as *above*, *below*, *contemporary with*, *equals*
+- **Harris matrix** — the stratigraphic sequence, drawn from Dot-One relations (RDF-star) such as *above*, *below*, *contemporary with*, *equals*; phase by phase, with objects framed and unit types drawn as the Harris Matrix Editor draws them; checked for cycles and contradictions; saved as GraphML for yEd
 - **Map** — every geometry (WKT) on a map, in any coordinate system, with several backgrounds or your own tiles
 - **3D** — geometries with heights and 3D bodies from an OBJ file, linked to their nodes by name; colour by category and hide single objects
 - **Charts** — bar charts and pivot tables: how many nodes have which value?
-- **Timeline** — every date found in the graph, with one row per value of your choice (e.g. one row per stratigraphic unit)
+- **Timeline** — every date found in the graph, with one row per value of your choice (e.g. one row per stratigraphic unit); dates also shown on what they date, e.g. a unit dated by its finds
 - **Dashboard** — several views side by side in panes you can split and resize
 
 **Working with the data**
 - **Collapse pass-through nodes** — skip nodes that only link two others (e.g. a *Production* between a find and its date) and connect their neighbours directly; their attributes move along
 - **Colours** — per node type and per single node; colour the matrix, the map and the timeline by any property
+- **Several languages** — a graph with labels in several languages is shown in the one you choose
 - **Save as JSON** — save a graph loaded from RDF as graph JSON, which opens much faster next time
 
 **Connecting**
@@ -164,10 +165,10 @@ Want to try it right away? Load the [example data](#example-data).
 2. **Overview** — node and connection types with counts, a schema of the type level, the most connected nodes. Collapse pass-through types with ⤺, the information from the neighboring nodes will be attached to each other.
 3. **Explorer** — list and detail view; follow connections in both directions; combine filters on connections, attributes and labels.
 4. **Graph** — pick a start node and expand its neighbours click by click.
-5. **Matrix** — Harris matrix from Dot-One relations (*above*, *below*, *contemporary with*, *equals*), coloured by any property.
+5. **Matrix** — Harris matrix from Dot-One relations (*above*, *below*, *contemporary with*, *equals*), coloured by any property; stacked by phase, objects framed; the badge runs the checks; **⇩ GraphML** for yEd.
 6. **Map** — WKT geometries in any EPSG system; categorise layers by a property; own tiles possible.
 7. **3D** — geometries with heights and OBJ bodies, linked to the nodes by name; categorise layers, hide single objects (`H`, `Shift+H`, `Alt+H`).
-8. **Timeline** — every date found in the graph; one row per value of a property; colour and filter by values; year range.
+8. **Timeline** — every date found in the graph; one row per value of a property; colour and filter by values; year range; **Show on** puts the dates on the nodes they belong to.
 9. **Charts** — bar chart or pivot table over any property; click a bar to filter the Explorer.
 10. **Dashboard** — several views side by side; selection and filters are shared.
 
@@ -193,6 +194,8 @@ After loading a file, the GraphExplorer shows a header, a row of tabs — one pe
 <p>
     <img src="docs/images/overview_interface.png" alt="Interface Overview" width="1200">
 </p>
+
+**Language:** for a graph with labels in several languages (from OntoCartographer Studio 3.1 on), the header offers a **Language** choice. Labels and type names then read in that language in every view — in the main language where a translation is missing — and the Explorer's search finds both. *Save as JSON* keeps the graph's own labels.
 
 **Keyboard:** `Escape` goes back to the previous node in the Explorer · `/` or `Ctrl+K` jumps to the search field of the Explorer.
 
@@ -352,8 +355,14 @@ The **Matrix** draws the stratigraphic sequence as a Harris matrix: later units 
 It is built from **Dot-One relations** — connections that carry a type of their own, written as RDF-star in RDF (e.g. *SU1001 – has physical relation to – SU1002*, of type *above*). In OntoCartographer Studio they are created as [Dot-One properties](https://github.com/oeai-dac/OntoCartographer-Studio#dot-one-properties-rdf-star). The tab appears only when the graph contains such relations.
 
 - **Type** — the node type the matrix is drawn for. It is suggested automatically.
+- **Phases: …** — stacks the matrix phase by phase: each phase is a coloured band with its name, the youngest on top, units without a phase at the bottom. The property that names the phase of a unit (e.g. *P10 falls within*) is suggested; the order comes from *P120 occurs before* between the phases, otherwise from their names. **Phases: none** switches it off.
+- **Objects: …** — keeps the units of an object together and draws a frame with the object's name around them (e.g. *P46i forms part of*); the objects of a group get a frame around them, also within phases.
 - **Colour by** — colours the units by a property, e.g. by their interpretation; the legend names each value and its count. Click a legend entry to list those units in the Explorer.
+- **Unit types** — units with one of the Harris Matrix Editor's types (layer, deposit, fill, structure, interface) are drawn as the HME draws them, with a legend; *Colour by* takes precedence over their colour.
 - **Click** a unit to open it in the Explorer; **hover** for the quick info.
+- **⇩ GraphML** — saves the matrix as shown, for yEd: units shaped and coloured by their type, phases as groups with their objects inside.
+
+**Checks:** the badge next to the number of units says whether the sequence is consistent (**✔ consistent**) or how many errors and warnings it found. Click it for the list: cycles, units contemporary or equal yet one above the other, relations of unknown kind, duplicate names, units without any relation, relations already implied by longer paths — with phases also an older phase above a younger one, and units without a phase. Click a finding to mark the units concerned.
 
 | Line | Relation |
 |---|---|
@@ -458,6 +467,7 @@ The screenshot shows the finds of the example, after [collapsing *Production*](#
 
 From left to right:
 
+- **Show on** — where the dates are shown: on the dated nodes themselves, or on the nodes of a type they belong to. *Show on: Stratigraphic Unit* dates each unit by the productions of its finds — one bar from the earliest to the latest, the single dates on hover. The paths to the dates (up to three connections away) are offered under **Dates**.
 - **Dates** — which date is shown: one of the date properties, a from–to pair, or **All dates**.
 - **Types** — which node types are shown.
 - **Colour by** — colours the bars by a property, e.g. by material. The list next to it shows only some of the values — *only ceramic and coins*. The legend switches values on and off as well.

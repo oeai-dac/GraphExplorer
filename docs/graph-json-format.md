@@ -19,7 +19,7 @@ identische Kopie in beiden Projektordnern:
 | Rolle | Komponente |
 |---|---|
 | Produzent | OntoCartographer Studio, Endpunkt `POST /pipeline/graph-explorer-json` (`backend/main.py`) |
-| Konsument | GraphExplorer (`src/lib/schema.js`, `src/store.js` und die Tab-Komponenten) |
+| Konsument | GraphExplorer (`src/views/lib/schema.js`, `src/views/store.js` und die Tab-Komponenten) |
 | Zweiter Produzent | GraphExplorer selbst, `src/lib/rdfImport.js` — erzeugt dieselbe Struktur clientseitig aus RDF, ohne Studio |
 
 Der Explorer ist **nicht** auf das Studio angewiesen: Er kann RDF (Turtle,
@@ -121,7 +121,7 @@ aufgelöste Inverse-Property ein: dieselbe Kante steht beim Ort als
 `o: { "…#as:hat_pois": [POI] }` und beim POI als `i: { "Ist POI von": [Ort] }`.
 Genau das macht die Detailansicht lesbar („Hat POIs →" hin, „Ist POI von ←"
 zurück). Konsumenten dürfen `i` deshalb **nie** aus `o` ableiten — auch nicht
-beim Umbauen des Graphen (siehe `src/lib/collapse.js`).
+beim Umbauen des Graphen (siehe `src/views/lib/collapse.js`).
 
 ### 2.1 Attributwerte
 
@@ -186,7 +186,7 @@ Entsteht aus RDF-Star-Annotationen der Form:
 ```
 
 Der Explorer erkennt den Marker `#dot1:` (Konstante `DOT1_MARK` in
-`src/lib/harrisMatrix.js`) und schaltet daraufhin den Harris-Matrix-Tab frei.
+`src/views/lib/harrisMatrix.js`) und schaltet daraufhin den Harris-Matrix-Tab frei.
 
 **Kanonisiertes Vokabular** (Umlaute werden normalisiert, ü→ue):
 
@@ -257,7 +257,7 @@ Alle Felder sind einzeln optional; fehlende werden als `{}` behandelt.
 ### 4.2 Verhalten ohne Schema-Block
 
 Der Explorer ist rückwärts- und fremdkompatibel. Ohne `schema` leitet
-`src/lib/schema.js` ab:
+`src/views/lib/schema.js` ab:
 
 - **Farben:** zyklisch aus `PALETTE` (20 Einträge, die ersten 11 entsprechen
   den CIDOC-Ankerfarben)

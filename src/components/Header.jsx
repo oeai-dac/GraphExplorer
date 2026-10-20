@@ -1,5 +1,6 @@
-import { useStore } from '../store'
-import { fmt } from '../lib/schema'
+import { useStore } from '../views/store'
+import { fmt } from '../views/lib/schema'
+import { allLanguages, languagesOf } from '../views/lib/languages'
 
 // Serialise the CURRENT display graph (already collapsed, if the user bypassed
 // any types) to a Graph-JSON file. Re-loading that .json later skips the RDF
@@ -22,6 +23,9 @@ export function Header() {
   const nodeIds = useStore((s) => s.nodeIds)
   const reset = useStore((s) => s.reset)
   const collapsedTypes = useStore((s) => s.collapsedTypes)
+  const langs = useStore((s) => languagesOf(s.baseGraph))
+  const displayLang = useStore((s) => s.displayLang)
+  const setDisplayLang = useStore((s) => s.setDisplayLang)
 
   const nc = graph.meta?.node_count || nodeIds.length
   const ec = graph.meta?.edge_count || 0
@@ -36,8 +40,16 @@ export function Header() {
       <button
         className="reset-btn"
         title="Save the current view as graph JSON – loads much faster afterwards (no RDF parsing), ideal for sharing with colleagues"
-        onClick={() => downloadJson(graph, collapsedTypes.length)}
+        onClick={() => downloadJson(useStore.getState().graphForSaving(), collapsedTypes.length)}
       >&#128190; Save as JSON</button>
+      {langs && (
+        <label className="hdr-lang" title="The language labels and type names are shown in">
+          Language{' '}
+          <select value={displayLang || langs.primary} onChange={(e) => setDisplayLang(e.target.value === langs.primary ? null : e.target.value)}>
+            {allLanguages(langs).map((l) => <option key={l} value={l}>{l}</option>)}
+          </select>
+        </label>
+      )}
       <button className="reset-btn" onClick={reset}>&#8617; Load new file</button>
     </header>
   )

@@ -1,6 +1,6 @@
 # tests/fixtures — Prüfskripte für den GraphExplorer
 
-Diese Skripte rufen die reinen Logikmodule aus `src/lib/` direkt unter Node
+Diese Skripte rufen die reinen Logikmodule aus `src/views/lib/` direkt unter Node
 auf — **ohne Browser, ohne Backend, ohne Netzwerk**. Sie prüfen vor allem
 Datenunabhängigkeit (kommt der Explorer mit fremden, unbequemen Graphen klar?)
 und Skalierung (bleibt er bei ~120.000 Knoten benutzbar?).
@@ -14,7 +14,7 @@ und Skalierung (bleibt er bei ~120.000 Knoten benutzbar?).
 | `example-rdf.trig` | Echter TriG-Export desselben Datensatzes (~11 MB). Referenz für den RDF-Direktimport. **Nicht im Repository.** |
 | `run-lib-checks.mjs` | Ruft die Logikmodule (`filters`, `geo`, `schema`, `schemaGraph`, `harrisMatrix`, `chartData`, `temporal`, `timelineLanes` …) mit beiden Graphen auf — beim Zeitstrahl auch die Zeilen („je Wert eine Zeile", auch über eine **Kante** wie die SE eines Fundes) und den Jahresbereichsfilter. |
 | `run-rdf-import-check.mjs` | Prüft den clientseitigen RDF-Importer (`src/lib/rdfImport.js`, N3.js) gegen ein kleines RDF-Star-Beispiel und gegen `example-rdf.trig` — Knoten-/Typ-/Dot-One-Erkennung, Harris-Sequenz — und vergleicht grob mit `example-graph.json`. |
-| `run-collapse-check.mjs` | Prüft das Zusammenfassen von Durchgangs-Knotentypen (`src/lib/collapse.js`): synthetisch (SE → Embedding → Fund) und am echten TriG (`S23_Position_Determination`), inkl. Integritätscheck auf hängende Referenzen. Dazu die Attributübernahme: ein Blattknoten mit nichts als einer Datierung darf beim Zusammenfassen nicht verlorengehen, sondern muss am Fund landen — auch im Zeitstrahl —, und an einem Knotenpunkt mit vielen zusammengefassten Nachbarn müssen die Werte gekappt werden. |
+| `run-collapse-check.mjs` | Prüft das Zusammenfassen von Durchgangs-Knotentypen (`src/views/lib/collapse.js`): synthetisch (SE → Embedding → Fund) und am echten TriG (`S23_Position_Determination`), inkl. Integritätscheck auf hängende Referenzen. Dazu die Attributübernahme: ein Blattknoten mit nichts als einer Datierung darf beim Zusammenfassen nicht verlorengehen, sondern muss am Fund landen — auch im Zeitstrahl —, und an einem Knotenpunkt mit vielen zusammengefassten Nachbarn müssen die Werte gekappt werden. |
 
 ## Ausführung
 

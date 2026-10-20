@@ -1,7 +1,7 @@
 // run-scene3d-check.mjs
 //
-// Checks the data side of the 3D tab (src/lib/scene3d.js) and the Z support
-// it needs from src/lib/wkt.js: heights survive parsing, degrees end up in
+// Checks the data side of the 3D tab (src/views/lib/scene3d.js) and the Z support
+// it needs from src/views/lib/wkt.js: heights survive parsing, degrees end up in
 // metres, OBJ object names find their nodes -- and the map's 2D path stays
 // exactly as it was.
 //
@@ -24,7 +24,7 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const { parseWkt } = await import(L('wkt.js'))
 const { buildScene3dFeatures, featureBounds3d, buildNameIndex, matchObjectName, parseOriginHint, utmZoneFor } = await import(L('scene3d.js'))

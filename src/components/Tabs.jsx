@@ -1,6 +1,6 @@
-import { useStore } from '../store'
-import { fmt } from '../lib/schema'
-import { availableViews } from '../lib/views'
+import { useStore } from '../views/store'
+import { fmt } from '../views/lib/schema'
+import { availableViews } from '../views/lib/views'
 
 // The Dashboard isn't a view in its own right -- it hosts the others -- so it
 // lives here rather than in the shared registry, and always comes last.

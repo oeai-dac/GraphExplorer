@@ -1,6 +1,6 @@
 // run-tile-depth-check.mjs
 //
-// Prueft die Regel aus src/lib/tileDepth.js: bis zu welcher Zoomstufe ein
+// Prueft die Regel aus src/views/lib/tileDepth.js: bis zu welcher Zoomstufe ein
 // selbst erzeugtes Kachelraster als vorhanden gilt.
 //
 // Warum als eigenes Skript und nicht im Browser: die Regel entscheidet ueber
@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const { nextTileDepth } = await import(L('tileDepth.js'))
 

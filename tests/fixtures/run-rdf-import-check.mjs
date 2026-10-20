@@ -24,12 +24,14 @@ export async function resolve(spec, ctx, next){
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
 const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+// The importer belongs to the GraphExplorer itself; the modules it feeds are the views'.
+const V = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const { rdfTextToGraph, rdfExtSupported } = await import(L('rdfImport.js'))
-const { deriveSchema, typeLabel } = await import(L('schema.js'))
-const harris = await import(L('harrisMatrix.js'))
-const geo = await import(L('geo.js'))
-const { buildTypeGraph } = await import(L('schemaGraph.js'))
+const { deriveSchema, typeLabel } = await import(V('schema.js'))
+const harris = await import(V('harrisMatrix.js'))
+const geo = await import(V('geo.js'))
+const { buildTypeGraph } = await import(V('schemaGraph.js'))
 
 const H = (s) => console.log('\n===== ' + s + ' =====')
 

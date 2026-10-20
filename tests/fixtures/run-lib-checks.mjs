@@ -1,6 +1,6 @@
 // run-lib-checks.mjs
 //
-// Exercises the pure logic modules (src/lib/*.js) with
+// Exercises the pure logic modules (src/views/lib/*.js) with
 //   (a) the atypical/hostile generic-graph.json fixture, and
 //   (b) the real 13 MB export (tests/fixtures/example-graph.json)
 // for a scale/perf smoke test.
@@ -29,7 +29,7 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const { deriveSchema, typeColor, typeLabel, edgeLabel } = await import(L('schema.js'))
 const { looksLikeWkt, parseWkt } = await import(L('wkt.js'))

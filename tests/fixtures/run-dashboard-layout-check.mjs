@@ -1,7 +1,7 @@
 // run-dashboard-layout-check.mjs
 //
-// Tests the Dashboard's split-tree logic in src/lib/dashboardLayout.js and
-// the shared view registry in src/lib/views.js -- both are plain data
+// Tests the Dashboard's split-tree logic in src/views/lib/dashboardLayout.js and
+// the shared view registry in src/views/lib/views.js -- both are plain data
 // modules, so the whole arrangement behaviour is checkable without a browser.
 //
 // Usage: node run-dashboard-layout-check.mjs
@@ -20,7 +20,7 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const D = await import(L('dashboardLayout.js'))
 const { VIEW_KEYS, isViewAvailable, availableViewKeys } = await import(L('views.js'))

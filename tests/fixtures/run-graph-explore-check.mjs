@@ -1,6 +1,6 @@
 // run-graph-explore-check.mjs
 //
-// Tests the Graph tab's model (src/lib/graphExplore.js): expanding and
+// Tests the Graph tab's model (src/views/lib/graphExplore.js): expanding and
 // collapsing, the per-group load limit and its "+N laden" step, the derived
 // node/edge set (including the o/i redundancy that must not draw a relation
 // twice), the incremental radial placement's fixed-point property, and the
@@ -23,7 +23,7 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
 
 const G = await import(L('graphExplore.js'))
 const {

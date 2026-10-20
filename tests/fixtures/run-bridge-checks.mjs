@@ -1,4 +1,4 @@
-// Prüft src/explorer-bridge.js -- die Browser-Seite der Kopplung.
+// Prüft src/views/bridge/explorer-bridge.js -- die Browser-Seite der Kopplung.
 //
 //     node tests/fixtures/run-bridge-checks.mjs
 //
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const bridgeSrc = readFileSync(join(here, '..', '..', 'src', 'explorer-bridge.js'), 'utf8')
+const bridgeSrc = readFileSync(join(here, '..', '..', 'src', 'views', 'bridge', 'explorer-bridge.js'), 'utf8')
 
 const failures = []
 const check = (name, got, want) => {
@@ -292,6 +292,60 @@ socket.fromQgis({ method: 'loadGraphChunk', args: [graphJson.slice(0, half), fal
 socket.fromQgis({ id: 5, method: 'loadGraphChunk', args: [graphJson.slice(half), true] })
 check('stückweise übertragener Graph kommt an', socket.takeSent().pop(), { id: 5, result: '' })
 check('und ist geladen', Object.keys(store.getState().graph.nodes), ['N_1'])
+
+// Eine Seite, die ein Projekt bearbeitet, nimmt keinen fremden Graphen an.
+window.__GRAPH_EXPLORER_API__.holdsProject = 'Projekt offen'
+socket.fromQgis({ id: 6, method: 'loadGraphChunk', args: [JSON.stringify({ nodes: {} }), true] })
+check('eine Seite mit Projekt weist einen Graphen ab', socket.takeSent().pop(), { id: 6, result: 'Projekt offen' })
+check('und behält ihren', Object.keys(store.getState().graph.nodes), ['N_1'])
+delete window.__GRAPH_EXPLORER_API__.holdsProject
+
+// Geometrien lesen (für "Geometries from graph"): am Knoten oder einen Schritt weiter.
+store._set({ graph: {
+  nodes: {
+    S1: { l: 'SE 1', t: 'Befund', a: { geom: 'POLYGON ((0 0, 1 0, 1 1, 0 0))' }, o: {}, i: {} },
+    S2: { l: 'SE 2', t: 'Befund', a: {}, o: { LOC: ['M2'] }, i: {} },
+    M2: { l: 'Einmessung SE 2', t: 'Messung', a: { wkt_geom: 'POINT (5 5)' }, o: {}, i: {} },
+    S3: { l: 'SE 3', t: 'Befund', a: {}, o: {}, i: {} },
+  },
+}, geoEpsg: '32633' })
+socket.fromQgis({ id: 10, method: 'collectGeometries', args: [{ nodeType: 'Befund', nodeSource: 'label' }] })
+check('Geometrien lesen: am Knoten, einen Schritt weiter, keine', socket.takeSent().pop().result, {
+  crs: '32633',
+  items: [
+    { id: 'S1', key: 'SE 1', wkt: 'POLYGON ((0 0, 1 0, 1 1, 0 0))', where: 'geom', more: 0 },
+    { id: 'S2', key: 'SE 2', wkt: 'POINT (5 5)', where: 'Einmessung SE 2 · wkt_geom', more: 0 },
+    { id: 'S3', key: 'SE 3', wkt: '', where: '', more: 0 },
+  ],
+})
+
+// Geometrien zurückschreiben: der Explorer zeigt nur, eine Seite mit Editor schreibt.
+socket.fromQgis({ id: 7, method: 'describeGeometries', args: [['B_1']] })
+check('ohne Editor: nur Anzeige', socket.takeSent().pop().result.writable, false)
+window.__GRAPH_EXPLORER_API__.geometry = {
+  crs: () => '32633',
+  describe: (ids) => ids.map((id) => ({ nodeId: id, writable: true, current: '' })),
+  write: (items, epsg) => ({ ok: true, written: items.length, epsg }),
+}
+socket.fromQgis({ id: 8, method: 'describeGeometries', args: [['B_1']] })
+check('mit Editor: Ziel und Koordinatensystem', socket.takeSent().pop().result, { writable: true, crs: '32633', items: [{ nodeId: 'B_1', writable: true, current: '' }] })
+socket.fromQgis({ id: 9, method: 'writeGeometries', args: [[{ nodeId: 'B_1', wkt: 'POINT (1 2)' }], '32633'] })
+check('und schreibt', socket.takeSent().pop().result, { ok: true, written: 1, epsg: '32633' })
+delete window.__GRAPH_EXPLORER_API__.geometry
+
+// Werte und neue Datensätze: dasselbe Muster.
+socket.fromQgis({ id: 11, method: 'writeValues', args: ['Fläche', [{ nodeId: 'B_1', value: '3' }]] })
+check('Werte ohne Editor: nur Anzeige', socket.takeSent().pop().result.ok, false)
+window.__GRAPH_EXPLORER_API__.values = { describe: (ids, k) => ids.map((id) => ({ nodeId: id, writable: true, current: '', key: k })), write: (k, items) => ({ ok: true, written: items.length, key: k }) }
+window.__GRAPH_EXPLORER_API__.records = { describe: (spec, keys) => keys.map((key) => ({ key, creatable: true })), create: (spec, items) => ({ ok: true, created: items.map((i) => ({ key: i.key })) }) }
+socket.fromQgis({ id: 12, method: 'describeValueWrites', args: [['B_1'], 'Fläche'] })
+check('Werte: beschreiben', socket.takeSent().pop().result, { writable: true, items: [{ nodeId: 'B_1', writable: true, current: '', key: 'Fläche' }] })
+socket.fromQgis({ id: 13, method: 'writeValues', args: ['Fläche', [{ nodeId: 'B_1', value: '3' }]] })
+check('Werte: schreiben', socket.takeSent().pop().result, { ok: true, written: 1, key: 'Fläche' })
+socket.fromQgis({ id: 14, method: 'createNodes', args: [{ nodeType: 'Befund' }, [{ key: 'SE 9' }]] })
+check('neue Datensätze', socket.takeSent().pop().result, { ok: true, created: [{ key: 'SE 9' }] })
+delete window.__GRAPH_EXPLORER_API__.values
+delete window.__GRAPH_EXPLORER_API__.records
 
 // -- Methoden auch ohne QGIS erreichbar --------------------------------------
 

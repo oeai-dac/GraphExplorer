@@ -1,7 +1,7 @@
 // run-collapse-check.mjs
 //
 // Tests the pass-through node-collapsing (graph node contraction) in
-// src/lib/collapse.js against a synthetic
+// src/views/lib/collapse.js against a synthetic
 // SE -> Embedding -> Fund graph and the real full-dataset TriG.
 //
 // Usage: node --max-old-space-size=2048 run-collapse-check.mjs
@@ -21,9 +21,11 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
+// The RDF importer belongs to the GraphExplorer itself, not to the views.
+const R = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
 
-const { rdfTextToGraph } = await import(L('rdfImport.js'))
+const { rdfTextToGraph } = await import(R('rdfImport.js'))
 const { collapseTypes, collapsePreview } = await import(L('collapse.js'))
 const { hasTemporalData, getTemporalOptions, buildTimelineEvents } = await import(L('temporal.js'))
 

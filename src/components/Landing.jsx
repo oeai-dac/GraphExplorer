@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { useStore } from '../store'
+import { useStore } from '../views/store'
 import { rdfTextToGraph, rdfExtSupported } from '../lib/rdfImport'
-import { IS_WEB, EXAMPLE_URL } from '../lib/webBuild'
+import { IS_WEB, EXAMPLE_URL } from '../views/lib/webBuild'
 
 export function Landing() {
   const loadGraph = useStore((s) => s.loadGraph)

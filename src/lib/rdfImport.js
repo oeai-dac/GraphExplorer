@@ -26,7 +26,7 @@
 //   * RDF/XML (.rdf/.owl/.xml) is not handled here (N3.js can't parse it).
 
 import { Parser } from 'n3'
-import { PALETTE } from './schema'
+import { PALETTE } from '../views/lib/schema'
 
 const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
 // Common "human label" properties, in priority order (lower index wins). A

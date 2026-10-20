@@ -1,6 +1,6 @@
 // run-chart-data-check.mjs
 //
-// Tests the Charts tab's data layer (src/lib/chartData.js): the merged
+// Tests the Charts tab's data layer (src/views/lib/chartData.js): the merged
 // property list with coverage, date bucketing, sort modes, grouping,
 // cross-tabulation and the drill-down conditions that turn a clicked
 // category back into an Explorer filter.
@@ -22,7 +22,9 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
+// The RDF importer belongs to the GraphExplorer itself, not to the views.
+const R = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
 
 const C = await import(L('chartData.js'))
 const { applyConditions } = await import(L('filters.js'))
@@ -221,7 +223,7 @@ const trigPath = path.join(__dirname, 'example-rdf.trig')
 if (!fs.existsSync(trigPath)) {
   console.log('(example-rdf.trig nicht vorhanden - uebersprungen)')
 } else {
-  const { rdfTextToGraph } = await import(L('rdfImport.js'))
+  const { rdfTextToGraph } = await import(R('rdfImport.js'))
   const g = rdfTextToGraph(fs.readFileSync(trigPath, 'utf8'), 'trig')
   const ids = Object.keys(g.nodes)
   let t = Date.now()

@@ -1,6 +1,6 @@
 // run-node-preview-check.mjs
 //
-// Tests the content of the hover quick-info card (src/lib/nodePreview.js):
+// Tests the content of the hover quick-info card (src/views/lib/nodePreview.js):
 // attribute ordering shared with the Explorer's detail view, truncation,
 // image detection, connection grouping and the bounds that keep the card
 // from growing past what fits on screen.
@@ -22,7 +22,9 @@ export async function resolve(spec, ctx, next){
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../../')
-const L = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
+const L = (p) => pathToFileURL(path.join(ROOT, 'src/views/lib', p)).href
+// The RDF importer belongs to the GraphExplorer itself, not to the views.
+const R = (p) => pathToFileURL(path.join(ROOT, 'src/lib', p)).href
 
 const { buildNodePreview, orderedAttrKeys, truncate, MAX_ATTRS, MAX_CONN_GROUPS, MAX_CONN_SAMPLE, MAX_VALUE_LEN } =
   await import(L('nodePreview.js'))
@@ -130,7 +132,7 @@ const trigPath = path.join(__dirname, 'example-rdf.trig')
 if (!fs.existsSync(trigPath)) {
   console.log('(example-rdf.trig nicht vorhanden - uebersprungen)')
 } else {
-  const { rdfTextToGraph } = await import(L('rdfImport.js'))
+  const { rdfTextToGraph } = await import(R('rdfImport.js'))
   const g = rdfTextToGraph(fs.readFileSync(trigPath, 'utf8'), 'trig')
   const ids = Object.keys(g.nodes)
   const t = Date.now()
