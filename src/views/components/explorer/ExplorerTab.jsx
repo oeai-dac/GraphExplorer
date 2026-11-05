@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { fmt, typeLabel } from '../../lib/schema'
 import { applyConditions } from '../../lib/filters'
@@ -31,6 +31,20 @@ export function ExplorerTab({ active, domId = 'tab-explore' }) {
   // explicitly opened it on this visit.
   const [filtersToggled, setFiltersToggled] = useState(false)
   const showFilters = filtersToggled || conditions.length > 0
+
+  // Where the page itself scrolls (a phone: the detail sits below the list,
+  // see the GraphExplorer's styles.css), a picked node would otherwise change
+  // a detail out of sight. Only the window is scrolled, never a panel -- on
+  // the desktop the detail is always on screen and this does nothing.
+  const detRef = useRef(null)
+  useEffect(() => {
+    const el = detRef.current
+    if (!active || !selectedId || !el) return
+    const top = el.getBoundingClientRect().top
+    if (top >= 0 && top < window.innerHeight / 2) return
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+    window.scrollBy({ top: top - margin, behavior: 'smooth' })
+  }, [active, selectedId])
 
   const typePool = useMemo(() => (typeFilter ? typeIndex[typeFilter] || [] : nodeIds), [typeFilter, typeIndex, nodeIds])
 
@@ -113,7 +127,7 @@ export function ExplorerTab({ active, domId = 'tab-explore' }) {
             onSelect={(id) => navigateTo(id, true)}
           />
         </div>
-        <div className="det">
+        <div className="det" ref={detRef}>
           <NodeDetail
             graph={graph}
             schema={schema}

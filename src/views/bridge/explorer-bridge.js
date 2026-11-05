@@ -747,6 +747,7 @@
   function ensurePanel() {
     if (panel) return panel
     panel = document.createElement('div')
+    panel.id = 'ge-bridge-bar' // lets a host page hide it, e.g. on a phone
     panel.style.cssText =
       'position:fixed;left:8px;bottom:8px;z-index:99999;font:11px/1.5 system-ui,sans-serif;' +
       'background:#1f2933;color:#fff;border-radius:8px;padding:6px 8px;opacity:.92;' +

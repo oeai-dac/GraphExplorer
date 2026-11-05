@@ -98,7 +98,7 @@ export function SchemaGraph({ graph, schema }) {
   if (!nodes.length) return null
 
   return (
-    <div style={{ height: 520, flexShrink: 0, border: '1px solid var(--bd)', borderRadius: 'var(--r2)', overflow: 'hidden', marginBottom: '1.3rem', background: 'var(--bg3)' }}>
+    <div className="ov-schema" style={{ height: 520, flexShrink: 0, border: '1px solid var(--bd)', borderRadius: 'var(--r2)', overflow: 'hidden', marginBottom: '1.3rem', background: 'var(--bg3)' }}>
       <ReactFlow
         nodes={rfNodes}
         edges={rfEdges}

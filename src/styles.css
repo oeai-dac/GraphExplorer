@@ -51,3 +51,72 @@ body { margin: 0; background: var(--bg); }
 .tab-cnt { font-family: 'IBM Plex Mono', monospace; font-size: .6rem; background: var(--bg4); border: 1px solid var(--bd2); color: var(--tx3); padding: 0 .35rem; border-radius: 100px; margin-left: .2rem; }
 .tab.on .tab-cnt { background: rgba(31,141,166,.15); border-color: rgba(31,141,166,.3); color: var(--gold); }
 
+/* -- Phones (and very low windows) --
+   On the desktop the app fills the window exactly and only the lists inside
+   the views scroll. On a phone that leaves the views a sliver between header,
+   tab bar and toolbars -- and 100vh is taller than what a mobile browser
+   actually shows, so the bottom could not be reached at all. Here the page
+   scrolls as a whole instead:
+   - Overview, Explorer and Charts flow in the page;
+   - the views built around a canvas or their own scroll area (Graph, Matrix,
+     Map, 3D, Timeline, Gallery) get one screen of their own, a little less
+     than the viewport, so there is always some page left to swipe on -- a
+     finger on a map pans the map, not the page;
+   - the tab bar stays on top, and the Dashboard (panes side by side) and the
+     "connect application" bar are left out.
+   svh = the viewport with the browser's address bar shown: stable while the
+   bar slides in and out, so the maps don't re-layout on every scroll. */
+@media (max-width: 720px), (max-height: 500px) {
+  #app { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; }
+  .content { flex: none; overflow: visible; }
+
+  .hdr { gap: .4rem .5rem; padding: .5rem .75rem; }
+  .hdr-logo { font-size: 1.2rem; }
+  .hdr-title h1 { font-size: 1.05rem; }
+  .reset-btn, .hdr-lang { font-size: .74rem; }
+  .reset-btn { padding: .28rem .55rem; }
+
+  .tabs { position: sticky; top: 0; z-index: 1100; padding: 0 .4rem; }
+  .tab { padding: .55rem .6rem; font-size: .8rem; line-height: 1.4; }
+  .tabs .tab:last-child { display: none; } /* the Dashboard, always last (Tabs.jsx) */
+  #ge-bridge-bar { display: none !important; }
+
+  /* 2.5rem = the tab bar above it */
+  .panel { height: calc(100vh - 2.5rem); height: calc(100svh - 2.5rem); min-height: 420px; padding: .7rem .75rem .75rem; }
+  #tab-overview, #tab-explore, #tab-charts { height: auto; min-height: 0; overflow: visible; padding-bottom: 1.5rem; }
+  .sec-hdr { margin-bottom: .5rem; }
+  .sec-hdr h2 { font-size: 1.15rem; }
+  .frow { gap: .4rem; margin-bottom: .5rem; }
+  .si { min-width: 0; }
+  .react-flow__minimap { display: none; } /* would take a third of Graph and Matrix */
+
+  /* Overview: the schema diagram catches the finger like a map does */
+  #tab-overview .ov-schema { height: 45vh !important; height: 45svh !important; min-height: 260px; }
+  .ovgrid { grid-template-columns: minmax(0, 1fr); }
+
+  /* Explorer: the list on top with a height of its own, the detail below it
+     in the page (ExplorerTab scrolls it into view when a node is picked) */
+  .ld { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow: visible; }
+  .ld-list { height: 55vh; height: 55svh; min-height: 260px; }
+  .det { overflow: visible; scroll-margin-top: 3rem; }
+
+  /* Matrix: the side panels and the dialog across the width */
+  .mx-unit-panel, .mx-objects-panel { width: auto; left: 10px; }
+  .mx-dialog { min-width: 0; width: calc(100% - 20px); }
+
+  /* Landing: the example first -- on a phone it's what one has */
+  #landing { min-height: 100svh; }
+  .land-box { padding: 1.5rem 1rem; }
+  .land-icon { font-size: 2.8rem; margin-bottom: .8rem; }
+  .land-box h1 { font-size: 2.6rem; }
+  .land-box h1 span { font-size: 1.8rem; }
+  .land-sub { margin-bottom: 1.3rem; }
+  .land-choices .dropzone { padding: 1.25rem 1rem; }
+  .land-choices .dropzone.example { order: -1; }
+}
+/* Upright phone: the title gets a row of its own, the buttons go below it */
+@media (max-width: 720px) {
+  .hdr { flex-wrap: wrap; }
+  .hdr-title { flex: 1 1 calc(100% - 2.5rem); }
+}
+

@@ -42,7 +42,8 @@ function GroupHeader({ label, total, allVisible, someVisible, onToggleAll }) {
     `groups`: [{ key, label, color, count, children: [{key,label,color,count}] | null }]
     `hiddenKeys`: Set of currently-hidden layer keys (leaf keys only). */
 export function LayerControlPanel({ groups, hiddenKeys, onToggle, onToggleGroup }) {
-  const [collapsed, setCollapsed] = useState(false)
+  // Closed to begin with on a phone: open, it would cover most of the map.
+  const [collapsed, setCollapsed] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches)
 
   return (
     <div
